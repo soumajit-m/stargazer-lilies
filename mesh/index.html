@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stargazer Lilies — WebGL2 Mesh</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="../index.html">← Back</a>
+  <canvas id="gl-canvas" aria-label="Procedural 3D Stargazer Lilies"></canvas>
+
+  <div id="webgl-fallback" class="fallback hidden" role="alert">
+    <div class="fallback-card">
+      <h1>WebGL2 Required</h1>
+      <p>
+        Your browser or device does not appear to support WebGL2, which is required
+        to render this procedural Stargazer lily scene.
+      </p>
+      <p class="fallback-hint">
+        Try updating your browser or enabling hardware acceleration.
+      </p>
+    </div>
+  </div>
+
+  <!-- Minimal HUD hint -->
+  <div id="hud-hint" class="hud-hint">
+    <span>Drag to orbit</span>
+    <span class="dot">•</span>
+    <span>Scroll to zoom</span>
+    <span class="dot">•</span>
+    <span>Click to regenerate</span>
+  </div>
+
+  <!-- Collapsible dat.GUI-style Control Panel -->
+  <aside id="control-panel" class="control-panel" aria-label="Simulation Controls">
+    <header class="panel-header">
+      <div class="panel-title">
+        <span class="title-dot"></span>
+        <span>Stargazer Lilies</span>
+      </div>
+      <button id="toggle-panel" class="toggle-btn" type="button" aria-expanded="true" title="Collapse / Expand">
+        ▾
+      </button>
+    </header>
+
+    <div id="panel-body" class="panel-body">
+      <!-- COLOR SECTION -->
+      <div class="section-title">Color</div>
+
+      <div class="control-row select-row">
+        <label for="ctrl-preset"><span>Preset</span></label>
+        <select id="ctrl-preset" class="panel-select">
+          <option value="stargazer" selected>Stargazer Pink</option>
+          <option value="crimson">Crimson Red</option>
+          <option value="sunset">Sunset Orange</option>
+          <option value="white">White Oriental</option>
+          <option value="purple">Purple Night</option>
+          <option value="yellow">Yellow Asiatic</option>
+        </select>
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-hue"><span>Hue Shift (OKLab)</span><output id="val-hue">0°</output></label>
+        <input id="ctrl-hue" type="range" min="-180" max="180" step="1" value="0" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-warmth"><span>Redness / Warmth</span><output id="val-warmth">0.00</output></label>
+        <input id="ctrl-warmth" type="range" min="-1" max="1" step="0.02" value="0" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-sat"><span>Saturation</span><output id="val-sat">1.00</output></label>
+        <input id="ctrl-sat" type="range" min="0.6" max="1.3" step="0.02" value="1" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-bright"><span>Brightness</span><output id="val-bright">1.00</output></label>
+        <input id="ctrl-bright" type="range" min="0.6" max="1.5" step="0.02" value="1" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-contrast"><span>Contrast</span><output id="val-contrast">1.08</output></label>
+        <input id="ctrl-contrast" type="range" min="0.7" max="1.5" step="0.02" value="1.08" />
+      </div>
+
+      <div class="color-grid">
+        <label class="color-item"><span>Throat</span><input id="col-throat" type="color" value="#8a0a3c" /></label>
+        <label class="color-item"><span>Mid</span><input id="col-mid" type="color" value="#c8156a" /></label>
+        <label class="color-item"><span>Edge</span><input id="col-edge" type="color" value="#e8509a" /></label>
+        <label class="color-item"><span>Stripe</span><input id="col-stripe" type="color" value="#c9d84a" /></label>
+        <label class="color-item"><span>Speckle</span><input id="col-speckle" type="color" value="#24020d" /></label>
+        <label class="color-item"><span>Anther</span><input id="col-anther" type="color" value="#d66c1a" /></label>
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-grad-len"><span>Gradient Length</span><output id="val-grad-len">0.32</output></label>
+        <input id="ctrl-grad-len" type="range" min="0.08" max="0.75" step="0.02" value="0.32" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-grad-soft"><span>Gradient Softness</span><output id="val-grad-soft">0.35</output></label>
+        <input id="ctrl-grad-soft" type="range" min="0.08" max="0.7" step="0.02" value="0.35" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-green-throat"><span>Green Throat</span><output id="val-green-throat">0.85</output></label>
+        <input id="ctrl-green-throat" type="range" min="0" max="1" step="0.02" value="0.85" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-yellow-stripe"><span>Yellow Stripe</span><output id="val-yellow-stripe">0.88</output></label>
+        <input id="ctrl-yellow-stripe" type="range" min="0" max="1" step="0.02" value="0.88" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-stripe-len"><span>Stripe Length</span><output id="val-stripe-len">0.60</output></label>
+        <input id="ctrl-stripe-len" type="range" min="0.2" max="0.95" step="0.02" value="0.6" />
+      </div>
+
+      <!-- DETAILS & GEOMETRY SECTION -->
+      <div class="section-title">Petals, Fuzz &amp; Atmosphere</div>
+
+      <div class="control-row">
+        <label for="ctrl-speckles"><span>Speckle Density</span><output id="val-speckles">1.20</output></label>
+        <input id="ctrl-speckles" type="range" min="0" max="2" step="0.05" value="1.2" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-speckle-size"><span>Speckle Size</span><output id="val-speckle-size">1.05</output></label>
+        <input id="ctrl-speckle-size" type="range" min="0.4" max="2.2" step="0.05" value="1.05" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-hair-count"><span>Hair Count</span><output id="val-hair-count">100%</output></label>
+        <input id="ctrl-hair-count" type="range" min="0" max="1" step="0.01" value="1" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-hair-len"><span>Hair Length</span><output id="val-hair-len">1.05</output></label>
+        <input id="ctrl-hair-len" type="range" min="0.3" max="2.0" step="0.05" value="1.05" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-streaks"><span>Streak Intensity</span><output id="val-streaks">1.00</output></label>
+        <input id="ctrl-streaks" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-streak-len"><span>Streak Length</span><output id="val-streak-len">260 px</output></label>
+        <input id="ctrl-streak-len" type="range" min="40" max="450" step="10" value="260" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-streak-thick"><span>Streak Row Thickness</span><output id="val-streak-thick">1.5 px</output></label>
+        <input id="ctrl-streak-thick" type="range" min="1" max="4" step="0.25" value="1.5" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-glitch"><span>Glitch Amount</span><output id="val-glitch">0.45</output></label>
+        <input id="ctrl-glitch" type="range" min="0" max="1.5" step="0.05" value="0.45" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-bloom"><span>Bloom</span><output id="val-bloom">0.45</output></label>
+        <input id="ctrl-bloom" type="range" min="0" max="1.5" step="0.05" value="0.45" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-curl"><span>Petal Curl</span><output id="val-curl">1.00</output></label>
+        <input id="ctrl-curl" type="range" min="0.4" max="1.6" step="0.05" value="1" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-ruffle"><span>Ruffle Amount</span><output id="val-ruffle">0.75</output></label>
+        <input id="ctrl-ruffle" type="range" min="0" max="1" step="0.05" value="0.75" />
+      </div>
+
+      <div class="control-row">
+        <label for="ctrl-wind"><span>Wind Strength</span><output id="val-wind">1.00</output></label>
+        <input id="ctrl-wind" type="range" min="0" max="2" step="0.05" value="1" />
+      </div>
+
+      <div class="control-row quality-row">
+        <span class="quality-label">Quality</span>
+        <div class="segmented" role="group" aria-label="Render Quality">
+          <button id="qual-low" type="button" class="seg-btn">Low</button>
+          <button id="qual-med" type="button" class="seg-btn">Med</button>
+          <button id="qual-high" type="button" class="seg-btn">High</button>
+          <button id="qual-cinematic" type="button" class="seg-btn active">Cine</button>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="btn-replay" type="button" class="action-btn primary">Replay growth</button>
+        <button id="btn-seed" type="button" class="action-btn">New seed</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="shaders.js"></script>
+  <script src="geometry.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
