@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stargazer Lilies</title>
+  <link rel="stylesheet" href="assets/landing.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="hdr">
+      <h1>Stargazer Lilies</h1>
+      <p>Two procedural WebGL lily scenes rendered entirely in code with no image textures or external assets.</p>
+    </header>
+
+    <section class="grid" aria-label="Scene versions">
+      <article class="card">
+        <div class="thumb">
+          <img src="assets/previews/point-cloud.jpg" alt="Point Cloud Stargazer lilies preview" width="1200" height="675" />
+          <span id="mobile-badge" class="badge hidden">Recommended on phones and tablets</span>
+        </div>
+        <div class="body">
+          <h2>Point Cloud</h2>
+          <p>Lightweight single-file WebGL1 point-cloud and line renderer that runs smoothly on phones and laptops.</p>
+          <a class="btn" href="point-cloud/index.html">Open</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb">
+          <img src="assets/previews/mesh.jpg" alt="Mesh Stargazer lilies preview" width="1200" height="675" />
+        </div>
+        <div class="body">
+          <h2>Mesh</h2>
+          <p>WebGL2 triangle-mesh version with shadow maps, ambient occlusion, and instanced edge hairs for desktop GPUs.</p>
+          <a class="btn" href="mesh/index.html">Open</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var isMobileOrTablet = window.innerWidth < 1024 ||
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+        ("ontouchstart" in window);
+      if (isMobileOrTablet) {
+        document.getElementById("mobile-badge").classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
